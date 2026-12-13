@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d14">
+  <title>Aura Farmer — Rooftop Arcade</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/barlow-arcade.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/neon-rooftops.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <svg class="symbol-bank" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-mark" viewBox="0 0 42 34"><path fill="currentColor" d="M0 30 17 3h10l-6 11h8l-6 8H12l-5 8zM23 30l9-15h8l-9 15zM29 4h13l-4 7H25z"/></symbol>
+    <symbol id="icon-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/></symbol>
+    <symbol id="icon-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 5m0 2v1"/></symbol>
+    <symbol id="icon-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M11 1h2l1 6 3 3 6 1v2l-6 1-3 3-1 6h-2l-1-6-3-3-6-1v-2l6-1 3-3z"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 8v5l3 2M9 2h6"/></symbol>
+    <symbol id="icon-bolt" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M14 1 4 14h7l-2 9 12-15h-8z"/></symbol>
+    <symbol id="icon-cup" viewBox="0 0 24 24"><path d="M7 3h10v6c0 4-2 6-5 6s-5-2-5-6zM7 5H3v3c0 3 2 4 5 4m9-7h4v3c0 3-2 4-5 4m-4 3v5m-5 1h10"/></symbol>
+    <symbol id="icon-location" viewBox="0 0 24 24"><path d="M19 9c0 5-7 12-7 12S5 14 5 9a7 7 0 0 1 14 0z"/><circle cx="12" cy="9" r="2"/></symbol>
+    <symbol id="icon-deck" viewBox="0 0 24 24"><path d="m2 9 10-6 10 6-10 6zM2 13l10 6 10-6M2 17l10 6 10-6"/></symbol>
+    <symbol id="icon-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M8 15h8"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <header class="topbar"><div class="wrap nav">
+    <div class="brand"><svg class="brand-mark" aria-hidden="true"><use href="#icon-mark"/></svg><span>AURA FARMER</span></div>
+    <nav aria-label="Game settings">
+      <button id="sound" class="nav-button" title="Toggle sound (M)" aria-pressed="true"><svg class="icon"><use id="speaker" href="#icon-sound"/></svg><span id="sound-label">Sound on</span></button>
+      <span class="nav-divider"></span>
+      <button id="help" class="nav-button"><svg class="icon"><use href="#icon-help"/></svg><span>How to play</span></button>
+    </nav>
+  </div></header>
+  <main class="wrap">
+    <section class="cabinet" aria-label="Aura Farmer arcade game">
+      <div class="hud">
+        <div class="stat score-stat"><svg class="stat-icon"><use href="#icon-star"/></svg><div><span class="caption">Aura score</span><strong id="score">00000</strong></div></div>
+        <div class="stat time-stat"><svg class="stat-icon"><use href="#icon-clock"/></svg><div><span class="caption">Time left</span><strong id="time">00:30</strong></div></div>
+        <div class="stat combo-stat"><svg class="stat-icon"><use href="#icon-bolt"/></svg><div><span class="caption">Multiplier</span><strong id="multiplier">×1.0</strong></div></div>
+        <div class="stat best-stat"><svg class="stat-icon"><use href="#icon-cup"/></svg><div><span class="caption">Personal best</span><strong id="best">00000</strong></div></div>
+      </div>
+      <div id="stage" class="stage">
+        <div class="skyline"></div><div class="shade"></div>
+        <div id="actor" class="actor"><div class="actor-shadow"></div><div class="actor-aura"></div><div class="actor-body"><img id="fighter" src="assets/farmer.webp" alt="Silver-haired rooftop fighter in a lime scarf" draggable="false"></div><span class="player-tag">P1</span></div>
+        <canvas id="effects" aria-hidden="true"></canvas>
+        <div id="intro" class="stage-panel intro">
+          <div class="eyebrow"><i class="speed-marks"></i>30-second score attack</div>
+          <h1 class="game-title"><span>AURA</span><span>FARMER</span></h1>
+          <p class="tagline">Cool moves earn aura. Cringe moves cost you.</p>
+          <button id="start" class="action"><i class="play-icon"></i>Start run <kbd>Enter</kbd></button>
+        </div>
+        <div id="live" class="stage-panel live" hidden>
+          <div class="eyebrow"><i class="speed-marks"></i><span id="cue-count">Cue 01</span></div>
+          <h2 id="cue-title">Laser sweep</h2>
+          <p id="cue-hint">Shadow Step through the beam.</p>
+          <div class="timing" id="timing"><span class="sweet-spot"></span><i id="needle"></i></div>
+          <div class="timing-label"><span>Timing</span><span><i></i>Perfect zone</span></div>
+        </div>
+        <div class="stage-panel result" id="result" hidden>
+          <div class="eyebrow"><i class="speed-marks"></i><span id="result-label">Time’s up</span></div>
+          <h2 id="rank">Aura rookie</h2>
+          <p class="result-score"><strong id="final-score">0</strong> aura</p>
+          <p class="result-stats" id="result-stats"></p>
+          <button id="replay" class="action"><i class="play-icon"></i>Run it back <kbd>Enter</kbd></button>
+        </div>
+        <div id="pause-panel" class="pause-panel" hidden><div class="eyebrow">Clock stopped</div><h2>Paused</h2><button id="resume" class="action"><i class="play-icon"></i>Resume run</button></div>
+        <button id="pause" class="pause" aria-label="Pause run" title="Pause run (Esc)" hidden>Ⅱ</button>
+        <div id="feedback" class="feedback" aria-live="polite"></div>
+      </div>
+      <div class="stage-strip"><span class="stage-location"><svg class="icon"><use href="#icon-location"/></svg><span>STAGE 01</span><b>/</b><strong>NEON ROOFTOPS</strong></span><span class="status"><i></i><span id="status">Standby</span></span></div>
+    </section>
+    <section class="deck" aria-labelledby="deck-title">
+      <header class="deck-head"><h2 id="deck-title"><svg class="icon"><use href="#icon-deck"/></svg>Move deck</h2><span class="deck-guide"><svg class="icon"><use href="#icon-keyboard"/></svg><span class="desktop-guide">Click a move or press <b>1</b>–<b>3</b></span><span class="touch-guide">Tap a move</span></span></header>
+      <div class="cards">
+        <button class="move step" data-move="step" aria-label="Shadow Step, key 1, dodge the laser"><span class="art"><img src="assets/step.webp" alt=""></span><span class="move-copy"><strong>Shadow Step</strong><small>Dodge the laser.</small></span><kbd>1</kbd></button>
+        <button class="move parry" data-move="parry" aria-label="Perfect Parry, key 2, deflect the orb"><span class="art"><img src="assets/parry.webp" alt=""></span><span class="move-copy"><strong>Perfect Parry</strong><small>Deflect the orb.</small></span><kbd>2</kbd></button>
+        <button class="move pose" data-move="pose" aria-label="Aura Pose, key 3, own the camera"><span class="art"><img src="assets/pose.webp" alt=""></span><span class="move-copy"><strong>Aura Pose</strong><small>Own the camera.</small></span><kbd>3</kbd></button>
+      </div>
+    </section>
+    <footer class="tip"><span><svg class="icon"><use href="#icon-bolt"/></svg>Arcade tip</span><p>Chain 3 cool moves to level up your multiplier.</p></footer>
+  </main>
+  <dialog id="guide"><div class="guide-inner"><button id="close-guide" class="close" aria-label="Close instructions"><svg class="icon"><use href="#icon-close"/></svg></button><div class="eyebrow"><i class="speed-marks"></i>Field manual</div><h2>How to play</h2><p>Farm as much aura as you can in 30 seconds. Watch for a cue, then click its move or press its key.</p>
+    <div class="guide-moves"><div><kbd>1</kbd><img src="assets/step.webp" alt=""><span><strong>Shadow Step</strong> Dodge a laser sweep.</span></div><div><kbd>2</kbd><img src="assets/parry.webp" alt=""><span><strong>Perfect Parry</strong> Deflect an energy orb.</span></div><div><kbd>3</kbd><img src="assets/pose.webp" alt=""><span><strong>Aura Pose</strong> Strike a pose for the camera.</span></div></div>
+    <p>A matching move earns <b>80</b> aura. Hit the bright zone on the timing bar for <b>180</b>. Every 3 hits in a row adds <b>0.5×</b> to your multiplier, up to <b>3×</b>.</p>
+    <p>Wrong move? Lose 65 aura. Miss a cue? Lose 35. Either breaks your streak.</p><button id="got-it" class="action">Got it <span aria-hidden="true">↗</span></button>
+  </div></dialog>
+</body>
+</html>
